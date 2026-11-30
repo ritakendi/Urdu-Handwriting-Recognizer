@@ -7,6 +7,7 @@ import android.view.View
 import android.graphics.Paint
 import android.graphics.Path
 import android.view.MotionEvent
+import android.graphics.Bitmap
 
 class DrawingCanvasView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
@@ -46,11 +47,19 @@ class DrawingCanvasView(context: Context) : View(context) {
         }
         return true
     }
+
+    fun snapshot(): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        draw(Canvas(bitmap))
+        return bitmap
+    }
+
     fun clearCanvas() {
         strokes.clear()
         currentStroke = null
         invalidate()
     }
+
     fun undoLastStroke() {
         if (strokes.isNotEmpty()) {
             strokes.removeAt(strokes.lastIndex)
