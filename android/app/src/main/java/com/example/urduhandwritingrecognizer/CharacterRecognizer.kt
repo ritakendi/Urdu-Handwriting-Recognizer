@@ -100,8 +100,9 @@ class CharacterRecognizer(context: Context) {
         return result
     }
 
-    fun label(index: Int): String {
-        val name = classNames[index]
-        return "${urduLabels.getString(name)} [$name]"
-    }
+    fun character(index: Int): String = urduLabels.getString(classNames[index])
+
+    fun label(index: Int): String = "${character(index)} [${classNames[index]}]"
+
+    fun randomIndex(): Int = classNames.indices.random()
 }
