@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.view.Gravity
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 
 class MainActivity : AppCompatActivity() {
     private lateinit var recognizer: CharacterRecognizer
@@ -21,13 +22,19 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 val image = recognizer.preprocess(drawingCanvas.snapshot())
                 val scores = recognizer.predict(image)
-                resultText.text = scores.indices
+                val choices = scores.indices
                     .sortedByDescending { scores[it] }
                     .take(3)
-                    .joinToString("\n") { index ->
-                        val percent = "%.1f".format(scores[index] * 100)
-                        "${recognizer.label(index)}: $percent%"
+                    .map { index ->
+                        "${recognizer.label(index)}: ${"%.1f".format(scores[index] * 100)}%"
                     }
+
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Choose a character")
+                    .setItems(choices.toTypedArray()) { _, selected ->
+                        resultText.text = choices[selected].substringBefore(":")
+                    }
+                    .show()
             }
         }
         val clearButton = Button(this).apply {
@@ -61,7 +68,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(screen)
     }
     override fun onDestroy() {
-    recognizer.close()
-    super.onDestroy()
-}
+        recognizer.close()
+        super.onDestroy()
+    }
 }
