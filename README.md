@@ -32,8 +32,12 @@ Python model preparation/training is in place. A minimal Kotlin Android launch s
 
 - `src/urdu_recognizer/preprocess.py` — OpenCV preprocessing for grayscale, thresholding, centering, and resizing.
 - `src/urdu_recognizer/train.py` — Keras CNN training and evaluation with accuracy/loss plots and a confusion matrix.
+- `src/urdu_recognizer/predict.py` — top-three predictions for a processed image, displayed as Urdu characters.
+- `src/urdu_recognizer/urdu_labels.json` — maps dataset folder names to Urdu Unicode letters.
 - `android/app/src/main/java/com/example/urduhandwritingrecognizer/MainActivity.kt` — minimal Android welcome screen and app entry point.
 - The dataset and model are not included in Git.
+
+The label map matches the UHaT folder names to Unicode characters. Its transliterations were cross-checked against a published 40-character UHaT label list; a fluent Urdu reader should review the displayed glyphs before release.
 
 ## Dataset
 
@@ -42,11 +46,11 @@ The selected starting candidate is [UHaT on Zenodo](https://zenodo.org/records/3
 Download and extract the archive locally under `data/raw/`. Expected relevant folders are:
 
 ```text
-data/raw/Data/characters train set/<class-name>/*
-data/raw/Data/characters test set/<class-name>/*
+data/raw/data/characters_train_set/<class-name>/*
+data/raw/data/characters_test_set/<class-name>/*
 ```
 
-The folder names are used as class labels until they are checked and mapped to the corresponding Urdu characters. Digit folders are not used for the character model. Word-level data still needs to be selected before implementing word recognition.
+The folder names are used as class labels. Preprocessing lowercases names and maps the test-set alias `twaa` to the training-set name `twa`; this also normalizes `Hamza`/`hamza`. The original archive remains unchanged. Digit folders are not used for the character model. Word-level data still needs to be selected before implementing word recognition.
 
 ## Setup
 
@@ -64,11 +68,11 @@ After extracting UHaT, run:
 
 ```bash
 PYTHONPATH=src python -m urdu_recognizer.preprocess \
-  --input "data/raw/Data/characters train set" \
+  --input data/raw/data/characters_train_set \
   --output data/processed/train
 
 PYTHONPATH=src python -m urdu_recognizer.preprocess \
-  --input "data/raw/Data/characters test set" \
+  --input data/raw/data/characters_test_set \
   --output data/processed/test
 ```
 

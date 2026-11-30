@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
-
+CLASS_ALIASES = {"twaa": "twa"}
 
 def preprocess_image(image: np.ndarray, size: int = 28, padding: int = 2) -> np.ndarray:
     """Return a centered black-ink-on-white grayscale image of shape (size, size)."""
@@ -58,7 +58,9 @@ def process_class_folders(input_dir: Path, output_dir: Path, size: int = 28) -> 
 
     processed = 0
     for class_dir in sorted(path for path in input_dir.iterdir() if path.is_dir()):
-        destination = output_dir / class_dir.name
+        label = class_dir.name.casefold()
+        label = CLASS_ALIASES.get(label, label)
+        destination = output_dir / label
         destination.mkdir(parents=True, exist_ok=True)
         for source in sorted(path for path in class_dir.rglob("*") if path.suffix.lower() in IMAGE_SUFFIXES):
             image = cv2.imread(str(source), cv2.IMREAD_UNCHANGED)
